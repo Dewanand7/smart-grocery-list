@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Grocery List</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button id="dark-mode-toggle">🌙 Dark Mode</button>
+
+  <div class="container">
+    <h1>🛒 Smart Grocery List</h1>
+
+    <form id="grocery-form">
+      <input type="text" id="item-name" placeholder="Item (e.g., Milk)" required />
+      <input type="text" id="item-qty" placeholder="Qty (e.g., 2L)" />
+      <input type="text" id="item-category" placeholder="Category (e.g., Dairy)" />
+      <input type="number" id="item-price" placeholder="Price (optional)" />
+      <button type="submit">Add Item</button>
+    </form>
+
+    <div id="filters">
+      <select id="category-filter">
+        <option value="">All Categories</option>
+      </select>
+      <input type="text" id="search-filter" placeholder="Search item name..." />
+    </div>
+
+    <ul id="grocery-list"></ul>
+
+    <div id="total-price"></div>
+
+    <div id="export-buttons">
+      <button onclick="exportCSV()">📄 Export as CSV</button>
+      <button onclick="exportPDF()">🧾 Export as PDF</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
