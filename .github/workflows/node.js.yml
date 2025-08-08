@@ -1,0 +1,70 @@
+name: Node.js CI
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - '**.js'
+      - '**.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/**'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - '**.js'
+      - '**.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/**'
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x, 22.x]
+
+    steps:
+      # 1. Checkout code
+      - uses: actions/checkout@v4
+
+      # 2. Setup Node.js with caching
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      # 3. Install dependencies
+      - run: npm ci
+
+      # 4. Run linting first to catch issues early
+      - name: Lint code
+        run: npm run lint --if-present
+
+      # 5. Build the project
+      - run: npm run build --if-present
+
+      # 6. Run tests with coverage output
+      - name: Run tests with coverage
+        run: npm test -- --coverage
+        env:
+          CI: true
+
+      # 7. Upload coverage report as an artifact
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report-${{ matrix.node-version }}
+          path: coverage
+        if: always()
+
+      # 8. Upload build artifacts for debugging (only if build exists)
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output-${{ matrix.node-version }}
+          path: build
+        if: success() && hashFiles('build/**') != ''
